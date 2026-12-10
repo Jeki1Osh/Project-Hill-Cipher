@@ -24,7 +24,6 @@
 
       <form method="post" id="cipherForm">
         <input type="hidden" name="mode" value="{{ mode }}">
-        <input type="hidden" name="size" id="sizeInput" value="{{ size }}">
 
         <div class="field-label-row">
           <label for="textInput">{{ 'Plaintext' if mode == 'encrypt' else 'Ciphertext' }}</label>
@@ -34,11 +33,7 @@
         <p class="helper-text">Hanya huruf A-Z. Spasi dan simbol dihapus otomatis; jika jumlah huruf kurang, ditambah huruf X.</p>
 
         <div class="matrix-header">
-          <span style="font-size: 0.85rem; font-weight: 600;">Matriks Kunci (K)</span>
-          <div class="size-toggle">
-            <button type="button" class="size-btn {% if size == 2 %}active{% endif %}" onclick="setSize(2)">2 × 2</button>
-            <button type="button" class="size-btn {% if size == 3 %}active{% endif %}" onclick="setSize(3)">3 × 3</button>
-          </div>
+          <span style="font-size: 0.85rem; font-weight: 600;">Matriks Kunci (K) 2 × 2</span>
         </div>
 
         <div class="matrix-box">
@@ -225,23 +220,6 @@
 
 {% block scripts %}
 <script>
-function setSize(n) {
-  document.getElementById('sizeInput').value = n;
-  const grid = document.getElementById('matrixGrid');
-  grid.className = 'matrix-grid size-' + n;
-  const defaults = n === 2 ? [[3,3],[2,5]] : [[6,24,1],[13,16,10],[20,17,15]];
-  let html = '';
-  for (let r = 0; r < n; r++) {
-    for (let c = 0; c < n; c++) {
-      html += `<input type="number" name="k_${r}_${c}" value="${defaults[r][c]}" class="matrix-cell" required>`;
-    }
-  }
-  grid.innerHTML = html;
-  document.querySelectorAll('.size-btn').forEach((b, i) => {
-    b.classList.toggle('active', (i === 0 && n === 2) || (i === 1 && n === 3));
-  });
-}
-
 function copyResult() {
   const txt = document.getElementById('resultText').innerText;
   navigator.clipboard.writeText(txt);

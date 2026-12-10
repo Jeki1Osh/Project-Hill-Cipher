@@ -19,17 +19,8 @@ def get_key(form, size):
     ]
 
 def determinant(K):
-    n = len(K)
-    if n == 2:
-        raw = K[0][0] * K[1][1] - K[0][1] * K[1][0]
-        formula = f"({K[0][0]} × {K[1][1]}) - ({K[0][1]} × {K[1][0]}) = {raw}"
-        return raw % 26, formula
-    # 3x3 determinant
-    a, b, c = K[0]
-    d, e, f = K[1]
-    g, h, i = K[2]
-    raw = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
-    formula = f"{a}({e}·{i}-{f}·{h}) - {b}({d}·{i}-{f}·{g}) + {c}({d}·{h}-{e}·{g}) = {raw}"
+    raw = K[0][0] * K[1][1] - K[0][1] * K[1][0]
+    formula = f"({K[0][0]} × {K[1][1]}) - ({K[0][1]} × {K[1][0]}) = {raw}"
     return raw % 26, formula
 
 def inverse_key(K):
@@ -37,23 +28,10 @@ def inverse_key(K):
     if gcd(det, 26) != 1:
         return None
     inv = pow(det, -1, 26)
-    n = len(K)
-    if n == 2:
-        return [
-            [(K[1][1] * inv) % 26, (-K[0][1] * inv) % 26],
-            [(-K[1][0] * inv) % 26, (K[0][0] * inv) % 26],
-        ]
-    # 3x3 adjugate * inv mod 26
-    adj = [[0] * 3 for _ in range(3)]
-    for r in range(3):
-        for c in range(3):
-            minor = [
-                [K[i][j] for j in range(3) if j != c]
-                for i in range(3) if i != r
-            ]
-            cof = ((-1) ** (r + c)) * (minor[0][0] * minor[1][1] - minor[0][1] * minor[1][0])
-            adj[c][r] = (cof * inv) % 26
-    return adj
+    return [
+        [(K[1][1] * inv) % 26, (-K[0][1] * inv) % 26],
+        [(-K[1][0] * inv) % 26, (K[0][0] * inv) % 26],
+    ]
 
 def hill_with_steps(text, K, mode="encrypt"):
     n = len(K)
@@ -108,9 +86,7 @@ def hill_with_steps(text, K, mode="encrypt"):
 
 # ---------- Routes ----------
 
-def default_key(size):
-    if size == 3:
-        return [[6, 24, 1], [13, 16, 10], [20, 17, 15]]
+def default_key():
     return [[3, 3], [2, 5]]
 
 @app.route("/", methods=["GET", "POST"])
@@ -124,20 +100,17 @@ def index():
         mode = "encrypt"
     size = 2
     text = "HELP" if mode == "encrypt" else "HIAT"
-    K = default_key(size)
+    K = default_key()
     error = None
 
     if request.method == "POST":
         mode = request.form.get("mode", mode)
-        size = int(request.form.get("size", 2))
-        if size not in (2, 3):
-            size = 2
         text = request.form.get("text", "")
         try:
             K = get_key(request.form, size)
         except (ValueError, KeyError):
             error = "Semua elemen matriks kunci harus berupa bilangan bulat."
-            K = default_key(size)
+            K = default_key()
 
     calc = hill_with_steps(text, K, mode=mode)
     if request.method == "POST" and not error:
