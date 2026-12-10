@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Tentang — HillCipher{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-badge">Tentang</div>
+  <h1>Tentang <span>HillCipher</span></h1>
+  <p>Aplikasi web untuk enkripsi dan dekripsi teks dengan Hill Cipher, dibuat sebagai penerapan materi Aljabar Linier dan Matriks.</p>
+</section>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Tujuan Proyek</div>
+    <p class="card-sub" style="margin-bottom: 14px;">
+      Proyek ini menunjukkan bagaimana konsep matriks dipakai dalam kriptografi klasik. Pengguna memasukkan teks dan matriks kunci, lalu sistem menampilkan hasil sekaligus langkah perhitungannya agar mudah dipelajari.
+    </p>
+    <ul style="padding-left: 18px; font-size: 0.88rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 8px;">
+      <li>Menerapkan perkalian matriks, determinan, invers matriks, dan operasi modulo.</li>
+      <li>Menampilkan langkah perhitungan secara transparan.</li>
+      <li>Memvalidasi matriks kunci sebelum proses enkripsi.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="margin-bottom: 14px;">Informasi</div>
+    <div class="formula-list" style="margin: 0;">
+      <div class="formula-item"><span>Mata kuliah</span><strong>Aljabar Linier dan Matriks</strong></div>
+      <div class="formula-item"><span>Dosen pengampu</span><strong>Devi Astri Nawangnugraeni, S.Pd., M.Kom.</strong></div>
+      <div class="formula-item"><span>Program studi</span><strong>INFORMATIKA</strong></div>
+      <div class="formula-item"><span>Tahun</span><strong>2026</strong></div>
+    </div>
+  </div>
+</div>
+
+<div class="section-block">
+  <h2 class="section-title">Teknologi yang Digunakan</h2>
+  <p class="section-sub">Backend ringan dengan Python dan antarmuka sederhana.</p>
+  <div class="grid-3">
+    <div class="info-card">
+      <div class="hero-badge">Logika</div>
+      <h4>Python</h4>
+      <p>Menghitung perkalian matriks, determinan, invers, dan modulo 26.</p>
+    </div>
+    <div class="info-card">
+      <div class="hero-badge">Backend</div>
+      <h4>Flask</h4>
+      <p>Menerima input pengguna, memproses enkripsi atau dekripsi, dan mengirim hasilnya.</p>
+    </div>
+    <div class="info-card">
+      <div class="hero-badge">Tampilan</div>
+      <h4>HTML dan CSS</h4>
+      <p>Membangun halaman form, kartu hasil, dan langkah perhitungan.</p>
+    </div>
+  </div>
+</div>
+
+<div class="section-block">
+  <h2 class="section-title">Tim Pengembang</h2>
+  <p class="section-sub">Anggota kelompok pengembang proyek HillCipher.</p>
+  <div class="grid-4">
+    <div class="info-card team-card">
+      <div class="avatar-circle">FY</div>
+      <h4>Fattati Yumna Nurjanah</h4>
+      <p>H1D025162</p>
+    </div>
+    <div class="info-card team-card">
+      <div class="avatar-circle">MZ</div>
+      <h4>Muhammad Zakky Bayu Ramadhan</h4>
+      <p>H1D025163</p>
+    </div>
+    <div class="info-card team-card">
+      <div class="avatar-circle">ZM</div>
+      <h4>Zaky Maulana Hoshi</h4>
+      <p>H1D025169</p>
+    </div>
+    <div class="info-card team-card">
+      <div class="avatar-circle">RW</div>
+      <h4>Baratha Wijaya Kusuma Atmaja</h4>
+      <p>H1D025171</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

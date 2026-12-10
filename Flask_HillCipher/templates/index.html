@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% block title %}HillCipher — {{ 'Enkripsi' if mode == 'encrypt' else 'Dekripsi' }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Hill <span>Cipher</span></h1>
+  <p>Enkripsi dan dekripsi teks dengan perkalian matriks, determinan, invers matriks, dan operasi modulo 26.</p>
+  <div class="mode-switch">
+    <a href="/?mode=encrypt" class="mode-btn {% if mode == 'encrypt' %}active{% endif %}">Enkripsi</a>
+    <a href="/?mode=decrypt" class="mode-btn {% if mode == 'decrypt' %}active{% endif %}">Dekripsi</a>
+  </div>
+</section>
+
+<div class="grid-2">
+  <!-- Left Column -->
+  <div class="stack">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">{{ 'Masukkan Pesan' if mode == 'encrypt' else 'Masukkan Ciphertext' }}</div>
+          <div class="card-sub">{{ 'Isi plaintext dan matriks kunci, lalu tekan tombol enkripsi.' if mode == 'encrypt' else 'Isi ciphertext dan matriks kunci yang sama saat enkripsi.' }}</div>
+        </div>
+      </div>
+
+      <form method="post" id="cipherForm">
+        <input type="hidden" name="mode" value="{{ mode }}">
+        <input type="hidden" name="size" id="sizeInput" value="{{ size }}">
+
+        <div class="field-label-row">
+          <label for="textInput">{{ 'Plaintext' if mode == 'encrypt' else 'Ciphertext' }}</label>
+          <span class="char-count" id="charCount">{{ calc.input_letters|length }} karakter</span>
+        </div>
+        <textarea name="text" id="textInput" class="text-input" required>{{ text }}</textarea>
+        <p class="helper-text">Hanya huruf A-Z. Spasi dan simbol dihapus otomatis; jika jumlah huruf kurang, ditambah huruf X.</p>
+
+        <div class="matrix-header">
+          <span style="font-size: 0.85rem; font-weight: 600;">Matriks Kunci (K)</span>
+          <div class="size-toggle">
+            <button type="button" class="size-btn {% if size == 2 %}active{% endif %}" onclick="setSize(2)">2 × 2</button>
+            <button type="button" class="size-btn {% if size == 3 %}active{% endif %}" onclick="setSize(3)">3 × 3</button>
+          </div>
+        </div>
+
+        <div class="matrix-box">
+          <div class="matrix-label">K =</div>
+          <div class="matrix-grid size-{{ size }}" id="matrixGrid">
+            {% for r in range(size) %}
+              {% for c in range(size) %}
+                <input type="number" name="k_{{ r }}_{{ c }}" value="{{ K[r][c] }}" class="matrix-cell" required>
+              {% endfor %}
+            {% endfor %}
+          </div>
+        </div>
+
+        {% if calc.is_valid %}
+          <div class="status-pill valid">
+            ● Matriks valid: det(K) = {{ calc.det }} dan gcd({{ calc.det }}, 26) = 1
+          </div>
+        {% else %}
+          <div class="status-pill invalid">
+            ● Matriks tidak valid: det(K) = {{ calc.det }} dan gcd({{ calc.det }}, 26) = {{ calc.gcd }} ≠ 1
+          </div>
+        {% endif %}
+
+        {% if error %}
+          <div class="status-pill invalid">{{ error }}</div>
+        {% endif %}
+
+        <div class="btn-row">
+          <button type="submit" class="btn-primary">{{ 'Enkripsi Pesan' if mode == 'encrypt' else 'Dekripsi Pesan' }}</button>
+          <a href="{{ url_for('index') }}{% if mode == 'decrypt' %}?mode=decrypt{% endif %}" class="btn-secondary">Reset</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Rumus Hill Cipher</div>
+      <div class="card-sub">Semua perhitungan dilakukan pada modulo 26.</div>
+      <div class="formula-list">
+        <div class="formula-item"><span>Enkripsi</span><code>C = K · P (mod 26)</code></div>
+        <div class="formula-item"><span>Dekripsi</span><code>P = K⁻¹ · C (mod 26)</code></div>
+        <div class="formula-item"><span>Syarat kunci</span><code>gcd(det(K), 26) = 1</code></div>
+      </div>
+      <div class="tag-row">
+        <span class="tag">Perkalian Matriks</span>
+        <span class="tag">Determinan</span>
+        <span class="tag">Invers Matriks</span>
+        <span class="tag">Operasi Modulo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column -->
+  <div class="stack">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">{{ 'Hasil Enkripsi' if mode == 'encrypt' else 'Hasil Dekripsi' }}</div>
+        <button type="button" class="btn-copy" onclick="copyResult()">Salin</button>
+      </div>
+      <div class="result-box">
+        <div class="result-text" id="resultText">{{ calc.output_text or '-' }}</div>
+        <div class="result-meta">{{ 'Ciphertext' if mode == 'encrypt' else 'Plaintext' }} · {{ calc.output_text|length }} karakter</div>
+      </div>
+      <div class="num-row">
+        <span>Dalam angka</span>
+        <strong>{{ calc.output_nums | join(' · ') }}</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Determinan dan Invers</div>
+      <div class="card-sub">det(K) = {{ calc.det_formula }}</div>
+      <div class="stat-grid-3">
+        <div class="stat-mini">
+          <div class="lbl">det(K)</div>
+          <div class="val">{{ calc.det }}</div>
+        </div>
+        <div class="stat-mini">
+          <div class="lbl">gcd(det, 26)</div>
+          <div class="val">{{ calc.gcd }}</div>
+        </div>
+        <div class="stat-mini">
+          <div class="lbl">Invers det mod 26</div>
+          <div class="val">{{ calc.inv_det if calc.inv_det is not none else '-' }}</div>
+        </div>
+      </div>
+
+      {% if calc.inv_K %}
+      <div class="matrix-box" style="margin-bottom: 0;">
+        <div class="matrix-label" style="text-align:center;">
+          K⁻¹ =<br><span style="font-size:0.7rem;color:var(--text-muted);font-weight:500;">mod 26</span>
+        </div>
+        <div class="matrix-grid size-{{ size }}">
+          {% for row in calc.inv_K %}
+            {% for val in row %}
+              <div class="matrix-val-box">{{ val }}</div>
+            {% endfor %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-title">Langkah Perhitungan</div>
+      <div class="card-sub">{{ 'Perkalian matriks dengan modulo 26 untuk setiap blok.' if mode == 'encrypt' else 'Menggunakan invers matriks kunci modulo 26.' }}</div>
+      <div class="steps-list">
+        {% if mode == 'encrypt' %}
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <h4>Ubah huruf menjadi angka</h4>
+              <p>A = 0, B = 1, ..., Z = 25. {{ calc.input_letters | list | join(' ') }} → {{ calc.input_nums | join(', ') }}</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <h4>Bagi menjadi blok sesuai ukuran matriks</h4>
+              <p>{% for b in calc.blocks %}Blok {{ loop.index }} = {{ b }}{% if not loop.last %} | {% endif %}{% endfor %}</p>
+            </div>
+          </div>
+          {% for s in calc.block_steps %}
+          <div class="step-item">
+            <div class="step-num">{{ loop.index + 2 }}</div>
+            <div class="step-body">
+              <h4>Blok {{ s.index }}: kalikan K × P lalu mod 26</h4>
+              <p>K × {{ s.input }} = {{ s.raw }} → mod 26 = {{ s.mod }} → {{ s.letters }}</p>
+            </div>
+          </div>
+          {% endfor %}
+          <div class="step-item">
+            <div class="step-num">{{ calc.block_steps|length + 3 }}</div>
+            <div class="step-body">
+              <h4>Gabungkan hasil</h4>
+              <p>{{ calc.block_steps | map(attribute='letters') | join(' + ') }} = {{ calc.output_text }}</p>
+            </div>
+          </div>
+        {% else %}
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <h4>Hitung determinan K</h4>
+              <p>det(K) = {{ calc.det_formula }} ≡ {{ calc.det }} (mod 26)</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <h4>Cari invers determinan mod 26</h4>
+              <p>{% if calc.inv_det is not none %}{{ calc.det }} × {{ calc.inv_det }} ≡ 1 (mod 26), jadi invers det = {{ calc.inv_det }}{% else %}Tidak ada invers karena gcd({{ calc.det }}, 26) ≠ 1{% endif %}</p>
+            </div>
+          </div>
+          {% if calc.inv_K %}
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <h4>Bentuk invers matriks K⁻¹</h4>
+              <p>K⁻¹ = {{ calc.inv_K }} (mod 26)</p>
+            </div>
+          </div>
+          {% for s in calc.block_steps %}
+          <div class="step-item">
+            <div class="step-num">{{ loop.index + 3 }}</div>
+            <div class="step-body">
+              <h4>Blok {{ s.index }}: kalikan K⁻¹ × C lalu mod 26</h4>
+              <p>K⁻¹ × {{ s.input }} = {{ s.raw }} → mod 26 = {{ s.mod }} → {{ s.letters }}</p>
+            </div>
+          </div>
+          {% endfor %}
+          <div class="step-item">
+            <div class="step-num">{{ calc.block_steps|length + 4 }}</div>
+            <div class="step-body">
+              <h4>Gabungkan hasil</h4>
+              <p>{{ calc.block_steps | map(attribute='letters') | join(' + ') }} = {{ calc.output_text }}</p>
+            </div>
+          </div>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function setSize(n) {
+  document.getElementById('sizeInput').value = n;
+  const grid = document.getElementById('matrixGrid');
+  grid.className = 'matrix-grid size-' + n;
+  const defaults = n === 2 ? [[3,3],[2,5]] : [[6,24,1],[13,16,10],[20,17,15]];
+  let html = '';
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      html += `<input type="number" name="k_${r}_${c}" value="${defaults[r][c]}" class="matrix-cell" required>`;
+    }
+  }
+  grid.innerHTML = html;
+  document.querySelectorAll('.size-btn').forEach((b, i) => {
+    b.classList.toggle('active', (i === 0 && n === 2) || (i === 1 && n === 3));
+  });
+}
+
+function copyResult() {
+  const txt = document.getElementById('resultText').innerText;
+  navigator.clipboard.writeText(txt);
+}
+</script>
+{% endblock %}

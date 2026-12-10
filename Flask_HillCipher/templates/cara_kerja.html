@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Cara Kerja — HillCipher{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-badge">● Cara Kerja</div>
+  <h1>Bagaimana <span>Hill Cipher Bekerja</span></h1>
+  <p>Hill Cipher mengubah blok huruf menjadi angka, mengalikannya dengan matriks kunci, lalu mengambil sisa bagi 26.</p>
+</section>
+
+<div class="section-block">
+  <h2 class="section-title">Alur Enkripsi</h2>
+  <p class="section-sub">Contoh: plaintext HELP dengan kunci K = [3 3; 2 5].</p>
+  <div class="grid-4">
+    <div class="info-card">
+      <div class="step-num">1</div>
+      <h4>Huruf menjadi angka</h4>
+      <p>Setiap huruf diberi nilai A = 0, B = 1, ..., sampai Z = 25.</p>
+      <div class="code-pill">H E L P → 7, 4, 11, 15</div>
+    </div>
+    <div class="info-card">
+      <div class="step-num">2</div>
+      <h4>Bagi menjadi blok</h4>
+      <p>Angka dikelompokkan sesuai ukuran matriks kunci. Pada 2 × 2, satu blok berisi 2 huruf.</p>
+      <div class="code-pill">[7, 4] dan [11, 15]</div>
+    </div>
+    <div class="info-card">
+      <div class="step-num">3</div>
+      <h4>Kalikan dengan K</h4>
+      <p>Setiap blok menjadi vektor kolom P, lalu dikalikan dengan matriks kunci: C = K · P.</p>
+      <div class="code-pill">[3 3; 2 5] × [7; 4] = [33; 34]</div>
+    </div>
+    <div class="info-card">
+      <div class="step-num">4</div>
+      <h4>Modulo 26</h4>
+      <p>Hasil perkalian diambil sisa baginya terhadap 26, lalu diubah kembali menjadi huruf.</p>
+      <div class="code-pill">[33; 34] mod 26 = [7; 8] → HI</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-block">
+  <h2 class="section-title">Alur Dekripsi</h2>
+  <p class="section-sub">Mengembalikan ciphertext HIAT menjadi plaintext dengan invers matriks.</p>
+  <div class="grid-4">
+    <div class="info-card">
+      <div class="step-num">1</div>
+      <h4>Hitung determinan</h4>
+      <p>Determinan kunci dihitung terlebih dahulu. Untuk matriks 2 × 2: ad − bc.</p>
+      <div class="code-pill">det(K) = 3·5 − 3·2 = 9</div>
+    </div>
+    <div class="info-card">
+      <div class="step-num">2</div>
+      <h4>Invers determinan mod 26</h4>
+      <p>Cari bilangan d sehingga det · d ≡ 1 (mod 26).</p>
+      <div class="code-pill">9 × 3 = 27 ≡ 1 (mod 26) ⇒ d = 3</div>
+    </div>
+    <div class="info-card">
+      <div class="step-num">3</div>
+      <h4>Bentuk invers matriks</h4>
+      <p>Kalikan invers determinan dengan adjoin matriks, lalu ambil mod 26.</p>
+      <div class="code-pill">K⁻¹ = 3 × [5 −3; −2 3] = [15 17; 20 9]</div>
+    </div>
+    <div class="info-card">
+      <div class="step-num">4</div>
+      <h4>Kalikan dengan K⁻¹</h4>
+      <p>Setiap blok ciphertext dikalikan K⁻¹ lalu mod 26: P = K⁻¹ · C.</p>
+      <div class="code-pill">[15 17; 20 9] × [7; 8] mod 26 = [7; 4] → HE</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-block">
+  <h2 class="section-title">Syarat Matriks Kunci</h2>
+  <p class="section-sub">Matriks kunci hanya valid jika punya invers modulo 26, yaitu gcd(det(K), 26) = 1.</p>
+  <div class="grid-2">
+    <div class="info-card">
+      <div class="status-pill valid">● Kunci valid</div>
+      <div class="matrix-box">
+        <div class="matrix-label">K =</div>
+        <div class="matrix-grid size-2">
+          <div class="matrix-val-box">3</div><div class="matrix-val-box">3</div>
+          <div class="matrix-val-box">2</div><div class="matrix-val-box">5</div>
+        </div>
+      </div>
+      <p><strong>det(K) = 9, gcd(9, 26) = 1</strong></p>
+      <p>Determinan 9 tidak memiliki faktor persekutuan dengan 26, jadi invers modulo 26 ada dan pesan bisa didekripsi.</p>
+    </div>
+    <div class="info-card">
+      <div class="status-pill invalid">● Kunci tidak valid</div>
+      <div class="matrix-box">
+        <div class="matrix-label">K =</div>
+        <div class="matrix-grid size-2">
+          <div class="matrix-val-box">2</div><div class="matrix-val-box">4</div>
+          <div class="matrix-val-box">1</div><div class="matrix-val-box">3</div>
+        </div>
+      </div>
+      <p><strong>det(K) = 2, gcd(2, 26) = 2</strong></p>
+      <p>Determinan 2 berbagi faktor dengan 26, jadi invers modulo 26 tidak ada dan pesan tidak dapat dikembalikan.</p>
+    </div>
+  </div>
+</div>
+
+<div class="section-block">
+  <h2 class="section-title">Materi Aljabar Linier yang Dipakai</h2>
+  <p class="section-sub">Setiap tahap Hill Cipher berkaitan langsung dengan konsep matriks.</p>
+  <div class="grid-4">
+    <div class="info-card">
+      <h4>Perkalian Matriks</h4>
+      <p>Dipakai pada enkripsi dan dekripsi: C = K · P dan P = K⁻¹ · C.</p>
+    </div>
+    <div class="info-card">
+      <h4>Determinan</h4>
+      <p>Menentukan apakah matriks kunci punya invers: ad − bc untuk 2 × 2.</p>
+    </div>
+    <div class="info-card">
+      <h4>Invers Matriks</h4>
+      <p>Dibentuk dari adjoin dan invers determinan untuk membalik proses enkripsi.</p>
+    </div>
+    <div class="info-card">
+      <h4>Operasi Modulo</h4>
+      <p>Menjaga hasil tetap pada rentang 0 sampai 25 sehingga bisa dipetakan ke huruf.</p>
+    </div>
+  </div>
+</div>
+
+<div class="cta-banner">
+  <div>
+    <h3>Siap mencoba sendiri?</h3>
+    <p>Masukkan pesan dan matriks kunci, lalu lihat langkah perhitungannya.</p>
+  </div>
+  <a href="{{ url_for('index') }}" class="cta-btn">Coba Sekarang</a>
+</div>
+{% endblock %}
