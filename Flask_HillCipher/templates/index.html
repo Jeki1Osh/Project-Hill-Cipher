@@ -61,6 +61,10 @@
           <div class="status-pill invalid">{{ error }}</div>
         {% endif %}
 
+        <div class="disclaimer-box" role="note">
+          <strong>Disclaimer:</strong> Agar matriks kunci valid dan dapat didekripsi, elemen matriks harus berupa <strong>bilangan bulat</strong> dengan nilai determinan <code>det(K)</code> berupa <strong>angka ganjil dan bukan kelipatan 13</strong> (koprima dengan 26, <code>gcd(det(K), 26) = 1</code>; nilai mod 26 yang valid: 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25).
+        </div>
+
         <div class="btn-row">
           <button type="submit" class="btn-primary">{{ 'Enkripsi Pesan' if mode == 'encrypt' else 'Dekripsi Pesan' }}</button>
           <a href="{{ url_for('index') }}{% if mode == 'decrypt' %}?mode=decrypt{% endif %}" class="btn-secondary">Reset</a>
